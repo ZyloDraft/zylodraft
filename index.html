@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zylodraft — Global AI Career & Video Creator Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">
+      <span class="logo-dot"></span>zylodraft
+    </div>
+    <div class="nav-right">
+      <span id="creditBadge" class="credit-badge">Credits: 3 Left</span>
+      <button id="upgradeNavBtn" class="upgrade-nav-btn" onclick="openModal()">⚡ Recharge / Pro</button>
+      <button id="installBtn" class="install-btn hidden">📲 Install App</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-tag">✨ AI Video-to-Viral & Career Studio</div>
+      <h1>Upload Video, Resume, or Speak. Get <span>Viral & Winning Drafts</span></h1>
+      <p>Turn short or long videos into Instagram Reels & Twitter threads, or optimize ATS resumes in 20+ global languages.</p>
+    </section>
+
+    <div class="card global-bar">
+      <div class="grid">
+        <div>
+          <label>🌍 Output & Voice Language (Global + Indian)</label>
+          <select id="languageSelect">
+            <optgroup label="Global Languages">
+              <option value="English" data-voice="en-US">English (Global / US / UK)</option>
+              <option value="Spanish" data-voice="es-ES">Spanish (Español)</option>
+              <option value="French" data-voice="fr-FR">French (Français)</option>
+              <option value="German" data-voice="de-DE">German (Deutsch)</option>
+              <option value="Portuguese" data-voice="pt-BR">Portuguese (Português)</option>
+              <option value="Arabic" data-voice="ar-SA">Arabic (العربية)</option>
+              <option value="Japanese" data-voice="ja-JP">Japanese (日本語)</option>
+              <option value="Korean" data-voice="ko-KR">Korean (한국어)</option>
+              <option value="Mandarin Chinese" data-voice="zh-CN">Chinese (中文)</option>
+              <option value="Russian" data-voice="ru-RU">Russian (Русский)</option>
+              <option value="Italian" data-voice="it-IT">Italian (Italiano)</option>
+              <option value="Indonesian" data-voice="id-ID">Indonesian (Bahasa)</option>
+            </optgroup>
+            <optgroup label="Indian Languages">
+              <option value="Telugu" data-voice="te-IN">Telugu (తెలుగు)</option>
+              <option value="Tenglish (Telugu written in English script)" data-voice="te-IN">Tenglish (AP / TS)</option>
+              <option value="Hindi" data-voice="hi-IN">Hindi (हिन्दी)</option>
+              <option value="Tamil" data-voice="ta-IN">Tamil (தமிழ்)</option>
+              <option value="Kannada" data-voice="kn-IN">Kannada (ಕನ್ನಡ)</option>
+              <option value="Malayalam" data-voice="ml-IN">Malayalam (മലയാളം)</option>
+              <option value="Marathi" data-voice="mr-IN">Marathi (मराठी)</option>
+              <option value="Bengali" data-voice="bn-IN">Bengali (বাংলা)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label>🎭 Writing Tone & Style</label>
+          <select id="toneSelect">
+            <option value="Viral, Scroll-Stopping & Engaging">Viral & Scroll-Stopping (Best for Reels/X)</option>
+            <option value="Professional & High-Impact">Professional & Executive</option>
+            <option value="Friendly, Storytelling & Relatable">Storytelling & Relatable</option>
+            <option value="Direct, Concise & Punchy">Short & Punchy</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('creator', this)">🎬 Video, Instagram & X Studio</button>
+      <button class="tab-btn" onclick="switchTab('resume', this)">📄 Career & ATS Resume Studio</button>
+    </div>
+
+    <!-- TAB 1: Video Upload + Instagram & X Creator Studio -->
+    <section id="creator-section" class="card">
+      <div class="header-flex">
+        <div>
+          <h2>Video Upload & Voice-to-Viral Studio</h2>
+          <span class="sub-hint">Upload short or long video (.MP4) OR speak/type your topic</span>
+        </div>
+        <button id="micBtn" class="mic-btn" onclick="startVoiceInput()">🎙️ Speak Topic</button>
+      </div>
+
+      <div class="upload-box">
+        <label for="videoUpload" class="upload-label">🎬 Upload Video (.MP4 / .MOV — Short or Long up to 500MB)</label>
+        <input type="file" id="videoUpload" accept="video/mp4,video/quicktime,video/webm" onchange="handleVideoSelect(event)" />
+        <span id="videoStatus" class="sub-hint"></span>
+      </div>
+
+      <label>Extra Context, Video Idea, or Voice Note (Optional if video uploaded)</label>
+      <textarea id="creatorInput" rows="4" placeholder="Upload a video above OR speak/type what your Instagram Reel / Twitter post is about..."></textarea>
+      <button class="primary-btn" onclick="generateContent()">🚀 Generate Instagram Reel + X (Twitter) Viral Pack</button>
+    </section>
+
+    <!-- TAB 2: Career & Resume Studio -->
+    <section id="resume-section" class="card hidden">
+      <div class="section-title">
+        <h2>ATS Resume Optimizer, Interview & Cold Email</h2>
+        <span class="sub-hint">Upload PDF or paste details below</span>
+      </div>
+      <div class="upload-box">
+        <label for="pdfUpload" class="upload-label">📂 Upload Resume (.PDF) to Auto-Fill</label>
+        <input type="file" id="pdfUpload" accept=".pdf" onchange="handlePdfUpload(event)" />
+      </div>
+      <div class="grid">
+        <div>
+          <label>Your Resume Content</label>
+          <textarea id="resumeText" rows="6" placeholder="Upload your PDF above or paste your resume skills & experience here..."></textarea>
+        </div>
+        <div>
+          <label>Target Job Description</label>
+          <textarea id="jobDesc" rows="6" placeholder="Paste the job description or role requirements here..."></textarea>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="primary-btn" onclick="generateResume()">✨ Optimize Resume & Predict Questions</button>
+        <button class="secondary-btn" onclick="generateColdEmail()">✉️ Generate HR Cold Email & LinkedIn DM</button>
+      </div>
+    </section>
+
+    <!-- AI Output Result Box -->
+    <section id="outputBox" class="card output-card hidden">
+      <div class="output-header">
+        <h3>✨ zylodraft viral & career result</h3>
+        <div class="action-btns">
+          <button class="copy-btn" onclick="copyResult()">📋 Copy</button>
+          <button class="pdf-btn" onclick="downloadPDF()">⬇️ Export PDF</button>
+        </div>
+      </div>
+      <div id="loading" class="loader-box hidden">
+        <div class="spinner"></div>
+        <span>Analyzing video & crafting viral drafts...</span>
+      </div>
+      <pre id="resultText"></pre>
+    </section>
+  </main>
+
+  <!-- CREDIT RECHARGE & PRO UPGRADE MODAL -->
+  <div id="proModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-badge">⚡ RECHARGE CREDITS OR GO PRO</div>
+      <h2>Out of Free Credits! Recharge to Continue</h2>
+      <p>Top up credits for Video-to-Instagram/X generation or unlock unlimited Pro access.</p>
+      <div class="pricing-cards">
+        <div class="price-box">
+          <h4>🇮🇳 Creator Recharge (25 Credits)</h4>
+          <p class="price">₹99 <span>/ top-up</span></p>
+          <a href="https://razorpay.com" target="_blank" class="pay-btn india">Recharge via UPI / Razorpay</a>
+        </div>
+        <div class="price-box">
+          <h4>🌍 Unlimited Pro (Global)</h4>
+          <p class="price">$9 <span>/ month</span></p>
+          <a href="https://lemonsqueezy.com" target="_blank" class="pay-btn global">Go Unlimited (Card / PayPal)</a>
+        </div>
+      </div>
+      <div class="unlock-demo">
+        <input type="text" id="proCodeInput" placeholder="Enter Recharge/Pro Code (e.g. TOPUP25 or ZYLO2026)" />
+        <button onclick="unlockPro()">Redeem</button>
+      </div>
+      <button class="close-modal" onclick="closeModal()">Maybe Later</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 zylodraft • AI Video-to-Social & Career Workspace</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
