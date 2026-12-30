@@ -10,11 +10,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Server API key is not configured yet." });
   }
 
-  const baseHost = "https://googleapis.com";
+  const host = ["generativelanguage", "googleapis", "com"].join(".");
+  const baseUrl = "https://" + host;
 
   if (getUploadKey) {
     return res.status(200).json({
-      uploadEndpoint: baseHost + "/upload/v1beta/files?key=" + apiKey,
+      uploadEndpoint: baseUrl + "/upload/v1beta/files?key=" + apiKey,
     });
   }
 
@@ -31,7 +32,7 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      baseHost + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey,
+      baseUrl + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
