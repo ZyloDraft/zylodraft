@@ -44,12 +44,12 @@ export default async function handler(req, res) {
 
     const data = await response.json();
     if (data.error) {
-      return res.status(400).json({ error: data.error.message });
+      return res.status(400).json({ error: "Google Error: " + data.error.message });
     }
 
     const resultText = data.candidates[0].content.parts[0].text;
     return res.status(200).json({ result: resultText });
   } catch (error) {
-    return res.status(500).json({ error: "AI Server Error: " + error.message });
+    return res.status(500).json({ error: "Catch Error: " + error.message });
   }
 }
