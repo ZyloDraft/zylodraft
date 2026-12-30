@@ -1,5 +1,6 @@
 let deferredPrompt;
 let uploadedFileUri = null;
+let uploadedFileName = null;
 let uploadedFileMime = null;
 
 if ("serviceWorker" in navigator) {
@@ -84,23 +85,25 @@ function switchTab(tab, btn) {
   document.getElementById("resume-section").classList.toggle("hidden", tab !== "resume");
 }
 
+// Supports Short & Long Videos (Up to 2GB via Direct Gemini File API)
 async function handleVideoSelect(event) {
   const file = event.target.files[0];
   const status = document.getElementById("videoStatus");
   if (!file) {
     uploadedFileUri = null;
+    uploadedFileName = null;
     uploadedFileMime = null;
     status.textContent = "";
     return;
   }
 
-  if (file.size > 500 * 1024 * 1024) {
-    alert("Please upload a video under 500MB!");
+  if (file.size > 2000 * 1024 * 1024) {
+    alert("Please upload a video under 2GB!");
     event.target.value = "";
     return;
   }
 
-  status.textContent = `⏳ Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
+  status.textContent = `⏳ Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)... Please wait for large videos.`;
 
   try {
     const keyRes = await fetch("/api/generate", {
@@ -108,14 +111,15 @@ async function handleVideoSelect(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ getUploadKey: true })
     });
-    const { uploadEndpoint } = await keyRes.json();
+    const { uploadEndpoint, apiKey } = await keyRes.json();
 
     const uploadRes = await fetch(uploadEndpoint, {
       method: "POST",
       headers: {
         "X-Goog-Upload-Protocol": "raw",
         "X-Goog-Upload-Command": "upload, finalize",
-        "Content-Type": file.type || "video/mp4"
+        "Content-Type": file.type || "video/mp4",
+        "x-goog-api-key": apiKey
       },
       body: file
     });
@@ -123,10 +127,11 @@ async function handleVideoSelect(event) {
     const uploadData = await uploadRes.json();
     if (uploadData.file && uploadData.file.uri) {
       uploadedFileUri = uploadData.file.uri;
+      uploadedFileName = uploadData.file.name;
       uploadedFileMime = file.type || "video/mp4";
-      status.textContent = `✅ Ready (Short/Long Video): ${file.name}`;
+      status.textContent = `✅ Ready (Short or Long Video): ${file.name}`;
     } else {
-      status.textContent = "❌ Upload failed. Try a smaller clip.";
+      status.textContent = "❌ Upload error: " + (uploadData.error ? uploadData.error.message : "Try another video.");
     }
   } catch (err) {
     status.textContent = "❌ Video upload error: " + err.message;
@@ -139,7 +144,8 @@ async function handlePdfUpload(event) {
   const reader = new FileReader();
   reader.onload = async function () {
     const typedarray = new Uint8Array(this.result);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+    const pdfWorker = ["https://cloudflare.com", "min", "js"].join(".");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
     const pdf = await pdfjsLib.getDocument(typedarray).promise;
     let extractedText = "";
     for (let i = 1; i <= pdf.numPages; i++) {
@@ -193,6 +199,7 @@ async function callBackendAI(promptText, includeVideo = false) {
   const payload = { prompt: promptText };
   if (includeVideo && uploadedFileUri) {
     payload.fileUri = uploadedFileUri;
+    payload.fileName = uploadedFileName;
     payload.fileMimeType = uploadedFileMime;
   }
 
@@ -226,21 +233,24 @@ function generateContent() {
     return alert("Upload a short or long video OR speak/type a topic first!");
   }
 
-  const prompt = `Act as a viral Instagram & X (Twitter) Growth Strategist. Analyze the attached video (whether short Reel or long-form video) and/or text notes, and respond strictly in ${lang} with a ${tone} tone:
+  const prompt = `Act as an elite Viral Content & Video Repurposing Strategist. Carefully analyze the ENTIRE attached video (whether a 15-second short clip OR a long 10-60 minute video/podcast) and/or notes, and respond strictly in ${lang} with a ${tone} tone:
 
-1. 📸 INSTAGRAM REELS & CLIPS PACK:
-   - Best Viral Clip Timestamps (if long video) + 3 Scroll-Stopping Hook Lines
-   - High-Engagement Instagram Caption with Call-To-Action (CTA)
+1. 🎬 LONG-VIDEO VIRAL CLIPS & TIMESTAMPS (Extract Best Moments):
+   - Identify up to 5 most engaging/viral moments with exact Start-End Timestamps (e.g., 01:20 - 02:05), why each clip will go viral, and an on-screen Hook Line for each.
+
+2. 📸 INSTAGRAM REELS VIRAL PACK:
+   - 3 Scroll-Stopping Hook Lines
+   - High-Engagement Reel Caption with Call-To-Action (CTA)
    - 15 Trending & Niche Hashtags
 
-2. 🐦 X (TWITTER) VIRAL POST & THREAD:
+3. 🐦 X (TWITTER) VIRAL MEGA-THREAD:
    - 1 Punchy Standalone Video Post (under 280 chars)
-   - 4-Tweet Viral Thread summarizing the best moments
+   - 5-Tweet Viral Thread summarizing the complete video insights
 
-3. ▶️ YOUTUBE SHORTS / LONG VIDEO SEO:
-   - Catchy Title + SEO Description + Chapter Highlights
+4. ▶️ YOUTUBE CHAPTERS & SEO SUMMARY:
+   - Catchy Title + Complete Video Summary + Timestamped YouTube Chapters
 
-Extra Notes/Topic: ${topic || "Analyze directly from the uploaded video."}`;
+Extra Notes/Topic: ${topic || "Analyze the entire uploaded video in detail."}`;
 
   callBackendAI(prompt, true);
 }
@@ -270,28 +280,3 @@ function generateColdEmail() {
   const tone = document.getElementById("toneSelect").value;
   if (!resume || !jd) return alert("Enter both Resume and Job Description!");
 
-  const prompt = `Act as an executive career strategist. Write in ${lang} using a ${tone} tone:
-1. A high-converting Cold Email to the Hiring Manager/Recruiter (with 2 catchy subject lines).
-2. A short 280-character LinkedIn Connection Request DM.
-3. A follow-up message after 5 days.
-
-Candidate Resume: ${resume}
-Target Job: ${jd}`;
-
-  callBackendAI(prompt, false);
-}
-
-function copyResult() {
-  navigator.clipboard.writeText(document.getElementById("resultText").textContent);
-  alert("Copied to clipboard!");
-}
-
-function downloadPDF() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-  const text = document.getElementById("resultText").textContent;
-  const lines = doc.splitTextToSize(text, 180);
-  doc.setFontSize(11);
-  doc.text(lines, 15, 20);
-  doc.save("zylodraft_result.pdf");
-}
