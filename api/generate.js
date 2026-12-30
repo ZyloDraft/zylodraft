@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { prompt, fileUri, fileMimeType, getUploadKey } = req.body;
+  const { prompt, fileUri, fileName, fileMimeType, getUploadKey } = req.body;
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
@@ -22,6 +22,26 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Wait for long video processing to reach ACTIVE state
+    if (fileName) {
+      let state = "PROCESSING";
+      let attempts = 0;
+      while (state === "PROCESSING" && attempts < 20) {
+        const statusRes = await fetch(baseUrl + "/v1beta/" + fileName, {
+          headers: { "x-goog-api-key": apiKey },
+        });
+        const statusData = await statusRes.json();
+        state = statusData.state || "ACTIVE";
+        if (state === "FAILED") {
+          return res.status(400).json({ error: "Video processing failed on Google AI server." });
+        }
+        if (state === "PROCESSING") {
+          await new Promise((r) => setTimeout(r, 2000));
+          attempts++;
+        }
+      }
+    }
+
     const parts = [{ text: prompt }];
 
     if (fileUri && fileMimeType) {
