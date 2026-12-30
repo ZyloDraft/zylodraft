@@ -15,7 +15,8 @@ export default async function handler(req, res) {
 
   if (getUploadKey) {
     return res.status(200).json({
-      uploadEndpoint: baseUrl + "/upload/v1beta/files?key=" + apiKey,
+      uploadEndpoint: baseUrl + "/upload/v1beta/files",
+      apiKey: apiKey,
     });
   }
 
@@ -32,10 +33,13 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      baseUrl + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey,
+      baseUrl + "/v1beta/models/gemini-2.5-flash:generateContent",
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         body: JSON.stringify({
           contents: [{ parts }],
         }),
