@@ -254,19 +254,29 @@ function generateResume() {
   const resume = document.getElementById("resumeText").value.trim();
   const jd = document.getElementById("jobDesc").value.trim();
   const lang = document.getElementById("languageSelect").value;
-  const tone = document.getElementById("toneSelect").value;
-  if (!resume || !jd) return alert("Upload/Paste your Resume and Job Description!");
+   const tone = document.getElementById("toneSelect").value;
+  if (!resume || !jd) return alert("Enter both Resume and Job Description!");
 
-  const prompt = "Act as an elite Global ATS Resume Coach. Respond strictly in " + lang + " with a " + tone + " tone. Analyze this Resume vs Job Description:\n" +
-    "1. ATS Match Score (0-100%) + Top 5 missing keywords.\n" +
-    "2. 4 rewritten, metric-driven resume bullet points tailored to this job.\n" +
-    "3. Top 5 tricky Interview Questions this company will ask + winning sample answers.\n\n" +
-    "Resume: " + resume + "\nJob Description: " + jd;
+  const prompt = "Act as an executive career strategist. Write in " + lang + " using a " + tone + " tone:\n" +
+    "1. A high-converting Cold Email to the Hiring Manager/Recruiter (with 2 catchy subject lines).\n" +
+    "2. A short 280-character LinkedIn Connection Request DM.\n" +
+    "3. A follow-up message after 5 days.\n\n" +
+    "Candidate Resume: " + resume + "\nTarget Job: " + jd;
 
   callBackendAI(prompt, false);
 }
 
-function generateColdEmail() {
-  const resume = document.getElementById("resumeText").value.trim();
-  const jd = document.getElementById("jobDesc").value.trim();
-  const lang = document.getElementById("languageSelect").value;
+function copyResult() {
+  navigator.clipboard.writeText(document.getElementById("resultText").textContent);
+  alert("Copied to clipboard!");
+}
+
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const text = document.getElementById("resultText").textContent;
+  const lines = doc.splitTextToSize(text, 180);
+  doc.setFontSize(11);
+  doc.text(lines, 15, 20);
+  doc.save("zylodraft_result.pdf");
+}
