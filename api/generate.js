@@ -10,8 +10,12 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Server API key is not configured yet." });
   }
 
+  const baseHost = "https://googleapis.com";
+
   if (getUploadKey) {
-    return res.status(200).json({ uploadEndpoint: `https://googleapis.com{apiKey}` });
+    return res.status(200).json({
+      uploadEndpoint: baseHost + "/upload/v1beta/files?key=" + apiKey,
+    });
   }
 
   try {
@@ -27,7 +31,7 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(
-      `https://googleapis.com{apiKey}`,
+      baseHost + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -45,6 +49,6 @@ export default async function handler(req, res) {
     const resultText = data.candidates[0].content.parts[0].text;
     return res.status(200).json({ result: resultText });
   } catch (error) {
-    return res.status(500).json({ error: "Failed to process video on AI server." });
+    return res.status(500).json({ error: "AI Server Error: " + error.message });
   }
 }
