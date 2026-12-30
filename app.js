@@ -276,7 +276,23 @@ function generateResume() {
   const resume = document.getElementById("resumeText").value.trim();
   const jd = document.getElementById("jobDesc").value.trim();
   const lang = document.getElementById("languageSelect").value;
-   const tone = document.getElementById("toneSelect").value;
+  const tone = document.getElementById("toneSelect").value;
+  if (!resume || !jd) return alert("Upload/Paste your Resume and Job Description!");
+
+  const prompt = "Act as an elite Global ATS Resume Coach. Respond strictly in " + lang + " with a " + tone + " tone. Analyze this Resume vs Job Description:\n" +
+    "1. ATS Match Score (0-100%) + Top 5 missing keywords.\n" +
+    "2. 4 rewritten, metric-driven resume bullet points tailored to this job.\n" +
+    "3. Top 5 tricky Interview Questions this company will ask + winning sample answers.\n\n" +
+    "Resume: " + resume + "\nJob Description: " + jd;
+
+  callBackendAI(prompt, false);
+}
+
+function generateColdEmail() {
+  const resume = document.getElementById("resumeText").value.trim();
+  const jd = document.getElementById("jobDesc").value.trim();
+  const lang = document.getElementById("languageSelect").value;
+  const tone = document.getElementById("toneSelect").value;
   if (!resume || !jd) return alert("Enter both Resume and Job Description!");
 
   const prompt = "Act as an executive career strategist. Write in " + lang + " using a " + tone + " tone:\n" +
