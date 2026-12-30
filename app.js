@@ -143,8 +143,9 @@ async function handlePdfUpload(event) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = async function () {
-    const typedarray = new Uint8Array(this.result);
-    const pdfWorker = ["https://cdnjs", "cloudflare", "com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"].join(".");
+       const typedarray = new Uint8Array(this.result);
+    const cdn = ["cdnjs", "cloudflare", "com"].join(".");
+    const pdfWorker = "https://" + cdn + "/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
     const pdf = await pdfjsLib.getDocument(typedarray).promise;
     let extractedText = "";
