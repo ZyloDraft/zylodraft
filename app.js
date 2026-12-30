@@ -36,7 +36,7 @@ function updateCreditUI() {
     upgradeBtn.classList.add("hidden");
   } else {
     const credits = parseInt(localStorage.getItem("zylodraft_credits") || "0");
-    badge.textContent = `Credits: ${credits} Left`;
+    badge.textContent = "Credits: " + credits + " Left";
   }
 }
 
@@ -85,7 +85,6 @@ function switchTab(tab, btn) {
   document.getElementById("resume-section").classList.toggle("hidden", tab !== "resume");
 }
 
-// Supports Short & Long Videos (Up to 2GB via Direct Gemini File API)
 async function handleVideoSelect(event) {
   const file = event.target.files[0];
   const status = document.getElementById("videoStatus");
@@ -103,7 +102,8 @@ async function handleVideoSelect(event) {
     return;
   }
 
-  status.textContent = `⏳ Uploading ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)... Please wait for large videos.`;
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+  status.textContent = "⏳ Uploading " + file.name + " (" + sizeMB + " MB)... Please wait for large videos.";
 
   try {
     const keyRes = await fetch("/api/generate", {
@@ -129,7 +129,7 @@ async function handleVideoSelect(event) {
       uploadedFileUri = uploadData.file.uri;
       uploadedFileName = uploadData.file.name;
       uploadedFileMime = file.type || "video/mp4";
-      status.textContent = `✅ Ready (Short or Long Video): ${file.name}`;
+      status.textContent = "✅ Ready (Short or Long Video): " + file.name;
     } else {
       status.textContent = "❌ Upload error: " + (uploadData.error ? uploadData.error.message : "Try another video.");
     }
@@ -144,7 +144,7 @@ async function handlePdfUpload(event) {
   const reader = new FileReader();
   reader.onload = async function () {
     const typedarray = new Uint8Array(this.result);
-    const pdfWorker = ["https://cloudflare.com", "min", "js"].join(".");
+    const pdfWorker = ["https://cdnjs", "cloudflare", "com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"].join(".");
     pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
     const pdf = await pdfjsLib.getDocument(typedarray).promise;
     let extractedText = "";
@@ -233,24 +233,19 @@ function generateContent() {
     return alert("Upload a short or long video OR speak/type a topic first!");
   }
 
-  const prompt = `Act as an elite Viral Content & Video Repurposing Strategist. Carefully analyze the ENTIRE attached video (whether a 15-second short clip OR a long 10-60 minute video/podcast) and/or notes, and respond strictly in ${lang} with a ${tone} tone:
-
-1. 🎬 LONG-VIDEO VIRAL CLIPS & TIMESTAMPS (Extract Best Moments):
-   - Identify up to 5 most engaging/viral moments with exact Start-End Timestamps (e.g., 01:20 - 02:05), why each clip will go viral, and an on-screen Hook Line for each.
-
-2. 📸 INSTAGRAM REELS VIRAL PACK:
-   - 3 Scroll-Stopping Hook Lines
-   - High-Engagement Reel Caption with Call-To-Action (CTA)
-   - 15 Trending & Niche Hashtags
-
-3. 🐦 X (TWITTER) VIRAL MEGA-THREAD:
-   - 1 Punchy Standalone Video Post (under 280 chars)
-   - 5-Tweet Viral Thread summarizing the complete video insights
-
-4. ▶️ YOUTUBE CHAPTERS & SEO SUMMARY:
-   - Catchy Title + Complete Video Summary + Timestamped YouTube Chapters
-
-Extra Notes/Topic: ${topic || "Analyze the entire uploaded video in detail."}`;
+  const prompt = "Act as an elite Viral Content & Video Repurposing Strategist. Carefully analyze the ENTIRE attached video (whether a 15-second short clip OR a long 10-60 minute video/podcast) and/or notes, and respond strictly in " + lang + " with a " + tone + " tone:\n\n" +
+    "1. 🎬 LONG-VIDEO VIRAL CLIPS & TIMESTAMPS (Extract Best Moments):\n" +
+    "   - Identify up to 5 most engaging/viral moments with exact Start-End Timestamps (e.g., 01:20 - 02:05), why each clip will go viral, and an on-screen Hook Line for each.\n\n" +
+    "2. 📸 INSTAGRAM REELS VIRAL PACK:\n" +
+    "   - 3 Scroll-Stopping Hook Lines\n" +
+    "   - High-Engagement Reel Caption with Call-To-Action (CTA)\n" +
+    "   - 15 Trending & Niche Hashtags\n\n" +
+    "3. 🐦 X (TWITTER) VIRAL MEGA-THREAD:\n" +
+    "   - 1 Punchy Standalone Video Post (under 280 chars)\n" +
+    "   - 5-Tweet Viral Thread summarizing the complete video insights\n\n" +
+    "4. ▶️ YOUTUBE CHAPTERS & SEO SUMMARY:\n" +
+    "   - Catchy Title + Complete Video Summary + Timestamped YouTube Chapters\n\n" +
+    "Extra Notes/Topic: " + (topic || "Analyze the entire uploaded video in detail.");
 
   callBackendAI(prompt, true);
 }
@@ -262,13 +257,11 @@ function generateResume() {
   const tone = document.getElementById("toneSelect").value;
   if (!resume || !jd) return alert("Upload/Paste your Resume and Job Description!");
 
-  const prompt = `Act as an elite Global ATS Resume Coach. Respond strictly in ${lang} with a ${tone} tone. Analyze this Resume vs Job Description:
-1. ATS Match Score (0-100%) + Top 5 missing keywords.
-2. 4 rewritten, metric-driven resume bullet points tailored to this job.
-3. Top 5 tricky Interview Questions this company will ask + winning sample answers.
-
-Resume: ${resume}
-Job Description: ${jd}`;
+  const prompt = "Act as an elite Global ATS Resume Coach. Respond strictly in " + lang + " with a " + tone + " tone. Analyze this Resume vs Job Description:\n" +
+    "1. ATS Match Score (0-100%) + Top 5 missing keywords.\n" +
+    "2. 4 rewritten, metric-driven resume bullet points tailored to this job.\n" +
+    "3. Top 5 tricky Interview Questions this company will ask + winning sample answers.\n\n" +
+    "Resume: " + resume + "\nJob Description: " + jd;
 
   callBackendAI(prompt, false);
 }
@@ -277,6 +270,3 @@ function generateColdEmail() {
   const resume = document.getElementById("resumeText").value.trim();
   const jd = document.getElementById("jobDesc").value.trim();
   const lang = document.getElementById("languageSelect").value;
-  const tone = document.getElementById("toneSelect").value;
-  if (!resume || !jd) return alert("Enter both Resume and Job Description!");
-
