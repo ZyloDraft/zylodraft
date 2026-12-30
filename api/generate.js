@@ -12,6 +12,7 @@ export default async function handler(req, res) {
 
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const baseUrl = "https://" + host;
+  const modelName = ["gemini", "3.5", "flash", "lite"].join("-");
 
   if (getUploadKey) {
     return res.status(200).json({
@@ -32,19 +33,18 @@ export default async function handler(req, res) {
       });
     }
 
-    const response = await fetch(
-      baseUrl + "/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ parts }],
-        }),
-      }
-    );
+    const endpoint = baseUrl + "/v1beta/models/" + modelName + ":generateContent";
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ parts }],
+      }),
+    });
 
     const data = await response.json();
     if (data.error) {
