@@ -141,23 +141,44 @@ async function handleVideoSelect(event) {
 async function handlePdfUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async function () {
-       const typedarray = new Uint8Array(this.result);
-    const cdn = ["cdnjs", "cloudflare", "com"].join(".");
-    const pdfWorker = "https://" + cdn + "/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
-    const pdf = await pdfjsLib.getDocument(typedarray).promise;
-    let extractedText = "";
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      extractedText += content.items.map(item => item.str).join(" ") + "\n";
-    }
-    document.getElementById("resumeText").value = extractedText.trim();
-    alert("✅ PDF Resume text extracted successfully!");
-  };
-  reader.readAsArrayBuffer(file);
+  const box = document.getElementById("resumeText");
+  box.value = "⏳ Extracting text from " + file.name + " using AI... Please wait 5 seconds.";
+
+  try {
+    const keyRes = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ getUploadKey: true })
+    });
+    const { uploadEndpoint, apiKey } = await keyRes.json();
+
+    const uploadRes = await fetch(uploadEndpoint, {
+      method: "POST",
+      headers: {
+        "X-Goog-Upload-Protocol": "raw",
+        "X-Goog-Upload-Command": "upload, finalize",
+        "Content-Type": "application/pdf",
+        "x-goog-api-key": apiKey
+      },
+      body: file
+    });
+    const uploadData = await uploadRes.json();
+
+    const extractRes = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: "Extract and return all text from this resume PDF cleanly without any extra commentary.",
+        fileUri: uploadData.file.uri,
+        fileName: uploadData.file.name,
+        fileMimeType: "application/pdf"
+      })
+    });
+    const extractData = await extractRes.json();
+    box.value = extractData.result || "Could not read PDF. Please paste text manually.";
+  } catch (err) {
+    box.value = "PDF Error: " + err.message;
+  }
 }
 
 function startVoiceInput() {
